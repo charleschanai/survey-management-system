@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: survey-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+      - ./storage:/var/www/storage
+    depends_on:
+      - db
+    networks:
+      - survey-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: survey-nginx
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - survey-network
+
+  node:
+    image: node:20-alpine
+    container_name: survey-node
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    command: sh -c "npm install && npm run build && npx vite --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - app
+    networks:
+      - survey-network
+
+  db:
+    image: postgres:16-alpine
+    container_name: survey-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: survey_system
+      POSTGRES_USER: survey_user
+      POSTGRES_PASSWORD: survey_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - survey-network
+
+volumes:
+  pgdata:
+
+networks:
+  survey-network:
+    driver: bridge

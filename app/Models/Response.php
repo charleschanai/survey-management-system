@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Response extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'survey_id',
+        'user_id',
+        'status',
+        'is_reviewed',
+    ];
+
+    protected $casts = [
+        'is_reviewed' => 'boolean',
+    ];
+
+    public function survey()
+    {
+        return $this->belongsTo(Survey::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function answers()
+    {
+        return $this->hasMany(Answer::class);
+    }
+
+    public function feedback()
+    {
+        return $this->hasMany(ResponseFeedback::class);
+    }
+}
